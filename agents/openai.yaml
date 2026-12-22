@@ -1,4 +1,4 @@
 interface:
-  display_name: "Equipment Digital Twin"
-  short_description: "Build and verify 3D equipment models from CAD and video"
-  default_prompt: "Use $equipment-digital-twin to build a 3D twin from my equipment model number and files. Prefer original CAD, find public drawings for missing parts, and verify interactions against demonstrations and manuals for the same model. Deliver an interactive model and document the checks and estimates."
+  display_name: "Instrument Digital Twin"
+  short_description: "Build and verify 3D instrument models from CAD and video"
+  default_prompt: "Use $instrument-digital-twin to build a 3D twin from my instrument's model number and files. Prefer original CAD, find public drawings for missing parts, and verify interactions against demonstrations and manuals for the same model. Deliver an interactive model and document the checks and estimates."

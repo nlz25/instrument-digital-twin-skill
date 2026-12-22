@@ -1,4 +1,4 @@
-"""Small, self-contained glTF writer for rigid equipment parts and joint tracks."""
+"""Small, self-contained glTF writer for rigid instrument parts and joint tracks."""
 
 import hashlib
 import json
@@ -7,7 +7,7 @@ import struct
 import numpy as np
 from rig import TO_Y, short, style, track, validate
 
-GENERATOR = "equipment-digital-twin/1"
+GENERATOR = "instrument-digital-twin/1"
 
 
 def put(seq, value):

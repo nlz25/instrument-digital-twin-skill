@@ -1,6 +1,6 @@
 # Reconstruct operations from demonstrations
 
-Check how the equipment is used even when geometry is complete. Start with authorized local footage and records, then consult public sources. Respect requests limited to drawing searches, conversion, offline processing, or geometry alone.
+Check how the instrument is used even when geometry is complete. Start with authorized local footage and records, then consult public sources. Respect requests limited to drawing searches, conversion, offline processing, or geometry alone.
 
 ## Find and identify recordings
 

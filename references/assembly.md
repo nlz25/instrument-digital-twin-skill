@@ -50,6 +50,6 @@ uv run --no-project --python 3.12 --script "$S/scripts/build_twin.py" \
 
 Expect three valid solids, two distinct display meshes, and overall dimensions of 100 × 60 × 23 mm. In `check/report.json`, find the plate's two 6 mm cylindrical faces under `parts[].cylindrical_faces`. Their parallel axes start at `[-40, 0, 0]` and `[40, 0, 0]` mm, giving 80 mm between hole centers.
 
-For real equipment, substitute independently verified dimensions. Omit `--expected-mm` and flag the missing reference when none is available.
+For real instruments, substitute independently verified dimensions. Omit `--expected-mm` and flag the missing reference when none is available.
 
 Check hole diameters and depths separately with CAD measurements, sections, or volume checks. Overall bounds cannot verify them. Also check interfaces, mounting orientation, support, and the full motion envelope. Continue with [build and export](build.md) using `VIEW="$WORK/assembly-check"` for this example.

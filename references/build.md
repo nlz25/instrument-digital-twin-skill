@@ -28,7 +28,7 @@ uv run --no-project --python 3.12 --script "$S/scripts/build_twin.py" \
 
 `parts[].cylindrical_faces` lists diameter, axis direction, trimmed parameter ranges, and corresponding axis endpoints. Merge coaxial patches of equal diameter before checking spacing. For parallel axes, compute the distance as `|(p₂ − p₁) × unit_axis|`. Cylinders can represent shafts, holes, fillets, or partial arcs. The parameter interval may differ from the effective hole depth. Check through holes, internal threads, and counterbores against sections and drawings. Spline approximations may be absent. Mesh inspection covers geometry only and requires units.
 
-This example assumes source +Z is up and −Y faces forward. Adapt it to the equipment. If orientation is uncertain, omit the flags for an initial diagnostic build and review the recorded default axes.
+This example assumes source +Z is up and −Y faces forward. Adapt it to the instrument. If orientation is uncertain, omit the flags for an initial diagnostic build and review the recorded default axes.
 
 ```bash
 mkdir -p "$WORK"

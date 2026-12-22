@@ -25,6 +25,7 @@ from glb import GENERATOR
 from pxr import Gf, Sdf, Usd, UsdGeom, UsdShade, UsdValidation, Vt
 
 FPS = 24
+LEGACY_GENERATOR = "equipment-digital-twin/1"
 
 
 def unpack(src):
@@ -39,7 +40,7 @@ def unpack(src):
     n, kind = struct.unpack_from("<I4s", data, 20 + length)
     start = 28 + length
     if (
-        doc["asset"]["generator"] != GENERATOR
+        doc["asset"]["generator"] not in (GENERATOR, LEGACY_GENERATOR)
         or kind != b"BIN\0"
         or start + n != size
         or len(doc["buffers"]) != 1

@@ -1,20 +1,20 @@
 ---
-name: equipment-digital-twin
+name: instrument-digital-twin
 description: Build, update, and verify 3D digital twins of instruments and automated workstations from CAD, STEP files, meshes, drawings, real footage, or model numbers. Use for manufacturer CAD and dimension searches, assembly alignment, material checks, joint motion, log replay, offline GLB viewers, and OpenUSD export. When models are missing, look up public drawings and check revisions. Use demonstrations and manuals to reconstruct operating sequences, panel interactions, and mechanical motion.
 ---
 
-# Equipment Digital Twin
+# Instrument Digital Twin
 
-Start with evidence from the physical equipment. Produce a small, viewable, measurable result early, then refine it for the intended use. Keep a drawing search, audit, or single-part update within the requested scope.
+Start with evidence from the physical instrument. Produce a small, viewable, measurable result early, then refine it for the intended use. Keep a drawing search, audit, or single-part update within the requested scope.
 
 ## 1. Define the deliverable and gather evidence
 
 - Identify the manufacturer, full model, revision, accessories, mounting orientation, interfaces, and target environment from the request, workspace, nameplate, and existing project. Check the project's coordinates, asset interfaces, entry points, and tests. Preserve originals and existing edits. Work on derivatives in a separate directory.
 - Set `S` to the absolute directory containing this file, `SRC` to the authorized source file or folder, and `WORK` to a separate output directory. Run `mkdir -p "$WORK"` and `python3 "$S/scripts/inventory.py" "$SRC" --out "$WORK/inventory.json"`. Add `--model "full model number"` when known. Review errors and duplicate groups, external assembly references, archives, and linked textures. If you only have a model number, start with a drawing search.
-- **Available models.** Prefer the assembly and parts that match the actual equipment. Cross-check internal names, the assembly tree, dimensioned drawings, and photos. Use photos to identify modifications, colors, and motion. Record conflicts and check the affected features.
+- **Available models.** Prefer the assembly and parts that match the actual instrument. Cross-check internal names, the assembly tree, dimensioned drawings, and photos. Use photos to identify modifications, colors, and motion. Record conflicts and check the affected features.
 - **Missing or mismatched parts.** Follow the [sourcing guide](references/sourcing.md). For a publicly identifiable product, search online for manufacturer CAD by exact model, then dimensioned drawings, manuals, and trusted public libraries. Honor offline requests. Keep private drawings, customer identifiers, serial numbers, photos, and internal paths out of searches and external services. If no suitable model is available, build parametric replacements from known dimensions and label each reconstruction and estimate. Ask only for details that resolve a blocking ambiguity, grouping questions together.
 - **Operating evidence.** For a full twin, interaction, or replay, follow the [video guide](references/video.md) even with complete CAD. When online research is permitted, search for manufacturer demonstrations and hands-on recordings of the same model alongside the documentation. Watch relevant segments, record timecodes, and check the model and firmware against the manual. Use the [local frame sampler](scripts/sample_video.py) to check private footage at actual timestamps. If playback is unavailable, identify the material you could read and any unverified steps.
-- Preserve original equipment photos. Display authorized originals directly and annotate separate copies. Never substitute generated devices, illustrations, warped photos, or video overlays for 3D geometry.
+- Preserve original instrument photos. Display authorized originals directly and annotate separate copies. Never substitute generated devices, illustrations, warped photos, or video overlays for 3D geometry.
 
 ## 2. Build a verifiable baseline
 
@@ -22,7 +22,7 @@ Choose the appropriate [build and export workflow](references/build.md) for the 
 
 1. For a drawing or interface check, generate a private report with `build_twin.py --inspect-only`. Measure the assembly bounds and record units, front, datum plane, origin, and mounting transform. Check all three dimensions and at least one critical interface against independent evidence. List any checks that lack a reference.
 2. Preserve components and instances initially. Check for missing and duplicated parts, negative scales, reversed normals, floating parts, and intersections. Separate moving parts from fixed ones. Maintain precise CAD, display meshes, collision proxies, and working frames separately.
-3. Match materials, seams, fasteners, holes, rails, cables, and markings to the equipment. Prioritize visible areas, mating surfaces, measurements, and moving features. Omit unsupported branding and speculative internal mechanisms.
+3. Match materials, seams, fasteners, holes, rails, cables, and markings to the instrument. Prioritize visible areas, mating surfaces, measurements, and moving features. Omit unsupported branding and speculative internal mechanisms.
 4. For a full presentation with no specified platform, deliver an offline interactive HTML viewer, GLB, and brief verification notes. Integrate with an existing site's build system when applicable. Export USD or integrate a physics engine on request. Require an explicit request for heavy offline rendering, external distribution, deployment, or connections to hardware.
 
 ## 3. Reconstruct behavior from evidence

@@ -9,7 +9,7 @@
 
 ## Configure rigid-body replay
 
-Copy the generated `rig.json`, retain `layout_sha256`, and edit `title`, `parts`, `joints`, and `events` in the copy. The example below shows fields to merge for a slide moving along X with an attached pointer rotating about Z. Match parts, pivots, limits, and timing to evidence before applying it to real equipment. For material changes alone, leave both arrays empty.
+Copy the generated `rig.json`, retain `layout_sha256`, and edit `title`, `parts`, `joints`, and `events` in the copy. The example below shows fields to merge for a slide moving along X with an attached pointer rotating about Z. Match parts, pivots, limits, and timing to evidence before applying it to real instruments. For material changes alone, leave both arrays empty.
 
 ```json
 {
