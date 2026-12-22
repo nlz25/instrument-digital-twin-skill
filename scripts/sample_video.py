@@ -199,11 +199,12 @@ def sample(args):
             json.dumps(result, ensure_ascii=False, indent=2) + "\n", encoding="utf8"
         )
         review = [
-            "# 视频动作复核",
+            "# Video motion review",
             "",
-            "稀疏帧只用于定位。核对原视频相邻帧后填写动作。此表不能证明音频内容。",
+            "Use sparse samples to locate events. Check adjacent frames in the original video "
+            "before recording actions. Audio is outside the scope of this review.",
             "",
-            "| 时间 | 帧 | 可见前态 | 操作及反馈 | 依据与疑点 |",
+            "| Time | Frame | Initial visible state | Action and feedback | Evidence and uncertainties |",
             "|---|---|---|---|---|",
         ]
         review.extend(f"| {x['timecode']} | [{x['file']}]({x['file']}) | | | |" for x in items)

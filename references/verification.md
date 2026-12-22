@@ -1,25 +1,24 @@
-# 验收清单
+# Verification checklist
 
-按目标执行并留下结果。每项写明所用证据、检查方法、数值或现象、结论及剩余风险。未运行、缺基准和不适用分开记录。
+Select checks for the requested deliverable. For each, record evidence, method, measurements or observations, conclusion, and residual risk. Track unrun checks, missing references, and inapplicable checks separately.
 
-## 从原件到可视资产
+## Source and geometry
 
-- **身份与完整性**。比对型号后缀、版本、附件、装配树、实例数和缺失外链。内部零件与可见实体可能不一一对应。列出省略、合并或替换的对象和理由，保留原件摘要。
-- **几何**。检查 CAD 有效性、封闭性需求、空几何、异常法线及背面。对比源几何、三角网格和输出文件读回的世界包围盒。独立复核安装孔距、轴心高度、配合间隙等至少一项关键尺寸。使用 `|测得值−基准值|` 比较有依据的公差。记录单位和坐标转换，区分三角化偏差、版本差异和实测不确定度。
-- **实物一致性**。在正、侧、顶和装配视角检查轮廓、底面、正反、接口、朝向、数量。对照实拍角度近看至少一个运动链与一个可见材质。关注薄壁、接缝、凹槽、透明度、穿插、悬空和错误标识。保留核验截图时与原图分开存放。
-- **放行条件**。错型号、尺度冲突、丢失关键件、文件损坏或关键碰撞要修正。无法修正时只能作为标明范围的诊断版或示意版。禁止把模型本身的读数当外部校准数据。
+- **Identity and completeness.** Compare model suffix, revision, accessories, assembly tree, instance counts, and missing external references. Internal parts may differ from visible solids. Document omitted, merged, or substituted objects and reasons. Keep original file digests.
+- **Geometry.** Check CAD validity, closure where required, empty geometry, unusual normals, and backfaces. Compare world bounds across source geometry, triangulated meshes, and reopened outputs. Independently verify at least one critical dimension such as mounting pitch, axis height, or mating clearance. Compare `|measured − reference|` against a justified tolerance. Document unit and coordinate conversions. Distinguish tessellation error, revision differences, and measurement uncertainty.
+- **Physical match.** Check silhouettes, base, front and back, interfaces, orientation, and counts from front, side, top, and assembly views. Match photo angles for close-ups of a moving chain where present and a visible material. Inspect thin walls, seams, recesses, transparency, intersections, floating parts, and markings. Store verification screenshots separately from originals.
+- **Release criteria.** Correct wrong models, conflicting scales, missing critical parts, corrupt files, and critical collisions. If unresolved, deliver only a clearly scoped diagnostic or illustration. Use independent data for external calibration.
 
-## 运行与回放
+## Runtime and replay
 
-- 对照[操作视频证据](video.md)或手册，复走一次关键路径并复位。逐步核对控件与实际反馈，检查切换视角、暂停或跳转后屏幕与记录的一致性。标注无画面支持的步骤。
+- Follow a key operation from the [video evidence](video.md) or manual and reset it. Check each control and response. Verify that displays and records agree after camera changes, pauses, and seeks. Flag steps without visual evidence.
+- Validate the GLB with an independent reader. Run `node "$S/scripts/viewer.mjs" "$VIEW/model.glb" --modules "$DEPS/node_modules"` or an equivalent tool. Resolve errors and explain relevant warnings. Open the exact deliverable offline and inspect the console and network requests. Test narrow screens, orbit, zoom, selection, focus, isolation, and reset. The built-in viewer sets `body[data-ready="true"]` after loading. Also inspect the rendered scene. For an existing site, retest paths, caching, fullscreen, and content security policy.
+- Sample the start, travel limits, approach, contact, midpoint, release, end, and backward seeks. Verify parent-child motion and limits in world coordinates. Measure critical clearances, pose continuity across contact, and repeatability when seeking to the same time. Use bounds to screen for potential intersections and exact CAD or collision geometry for critical gaps. Check the final frame and restart for jumps. Clearly label illustrative motion.
+- Record file sizes, mesh and triangle counts, and test environment. For performance claims, measure initial load, interactive frame times, peak memory, and representative scenes. File size alone cannot establish frame rate. Prefer on-demand rendering, pixel ratio limits, geometry reuse, and level-of-detail switching. Retest detail and performance.
+- Reopen USD with OpenUSD and check `defaultPrim`, meter scale, Z-up orientation, references, materials, hierarchy, and animation samples. Compare GLB and USD world positions and orientations at the start, midpoint, and end. Attach target-runtime test results for physics or live synchronization.
 
-- 用独立读取器校验 GLB。运行 `node "$S/scripts/viewer.mjs" "$VIEW/model.glb" --modules "$DEPS/node_modules"` 或同类工具，处理错误并说明相关警告。打开实际交付版本，断网测试、看控制台和网络请求。检查窄屏、旋转缩放、选件、聚焦、隔离、重置。内置页面的 `body[data-ready="true"]` 表示加载完成，仍需观察画面。嵌入已有站点时复测该站点的路径、缓存、全屏和 CSP。
-- 对运动版本抽查起始、行程极值、接近、接触、中点、释放、终点和倒序跳转。用世界坐标验证父子运动和限位。测关键间隙、接触前后的姿态连续性以及同一时间重复跳转的一致性。包围盒只能筛查潜在相交，关键间隙需在 CAD 或碰撞几何上细查。检查末帧和重播是否跳变，示意动作是否清楚标明。
-- 记录文件大小、网格/三角数和实际测试环境。需要性能结论时实测首屏、交互帧时间、峰值内存和典型场景。不能从文件大小推断帧率。优先按需渲染、限制像素比、复用几何及延迟加载，复测细节与性能。
-- USD 用 OpenUSD 重新打开，查 defaultPrim、米制比例、Z 轴、引用、材质、层级和动画采样。对比 GLB 与 USD 首中尾的世界位置和方向。物理或在线同步需另附目标运行时的实测结果。
+## Delivery
 
-## 交付边界
+Keep private source records, drawings, `inventory.json`, `report.json`, `rig.json`, reconstruction scripts, tool versions, and test records. Share only authorized models, entry points, credits, and brief verification notes needed for the task. Inspect for absolute paths, original filenames, private identifiers, sensitive frames, logs, and secrets. Review embedded HTML with the same care as the model. Keep originals read-only and exclude caches, dependencies, and temporary test files.
 
-保留私有的来源记录、图纸、`inventory.json`、`report.json`、`rig.json`、重建脚本、工具版本和测试记录。分享区只放获准分发、目标确实需要的模型、入口、署名和简短核验说明。检索泄露的绝对路径、原始文件名、私有编号、敏感画面、日志及密钥。HTML 内含模型，交付前同样审查。保持原文件只读，勿把缓存、依赖库目录或临时验证件一起打包。
-
-回复时给出入口、覆盖范围、关键尺寸的证据和误差、已验证动作、未验证能力及下一项最有价值的实测数据。无法测试的部分须明确说明原因。
+Report the entry point, scope, key dimensional evidence and errors, verified actions, unverified capabilities, and the most valuable next measurement. Explain why any required test could not run.

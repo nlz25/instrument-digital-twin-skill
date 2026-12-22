@@ -1,15 +1,15 @@
-# 装配、材质和回放
+# Assembly, materials, and replay
 
-## 建立坐标和证据
+## Establish coordinate frames and evidence
 
-1. 统一站点原点、基面法线和前向。用基面、轴心、定位销或三处不共线基准配准。记录每个部件到父级的刚体变换。用另一处独立特征检查残差，旋转矩阵行列式应为 +1。多设备先把各自坐标变换到同一总装，再处理运动。不要为对齐画面随意缩放一个轴。
-2. 将 `report.json` 中的 `id`、装配路径、实体尺寸和实拍特征对照，记录功能分组、接触面、固定侧与移动侧。用查看器逐一隔离确认。单体网格无法独立运动时，回原装配或按可靠分界拆件。
-3. 按实拍确定涂层金属、阳极氧化铝、钢、橡胶、聚合物、透明件和显示屏。CAD 默认统一色仅作临时预览。薄壁件检查空腔、透光、壁厚、内外法线和叠层排序。透明塑料、磨砂和玻璃需要各自校准，不能仅降低整体透明度。小件补足倒角、高光与接缝。核对光照下的近景和侧逆光。
-4. 先按[视频操作取证](video.md)查看演示。从视频、设备说明和现有记录提取起始状态、动作顺序、位移、转角、停顿、工具与物体关系。保留帧号、时间码、单位、坐标基准、来源及偏差。视频透视位移不直接当毫米。关节位置使用校准后的数据，推定轨迹和实际记录分开。
+1. Agree on a station origin, base normal, and forward direction. Register parts using a base plane, axes, locating pins, or three non-collinear datums. Record each rigid transform relative to its parent. Check residuals on an independent feature and confirm the rotation determinant is +1. Align every device in the assembly frame before adding motion. Avoid nonuniform scaling to match a camera view.
+2. Match each `report.json` part ID, assembly path, and solid size to physical features in photos. Record functional groups, contact surfaces, and fixed and moving sides. Isolate parts in the viewer to confirm each match. If moving parts share a mesh, return to the source assembly or split along verified boundaries.
+3. Use photos to identify coated metal, anodized aluminum, steel, rubber, polymers, clear parts, and displays. Treat uniform CAD colors as provisional. Check cavities, light transmission, wall thickness, normals on both sides, and layer order. Calibrate clear plastic, frosted surfaces, and glass individually. Opacity alone is insufficient. Refine small bevels, highlights, and seams. Review close-ups under direct and oblique backlighting.
+4. [Review demonstrations](video.md) first. Extract initial states, sequence, travel, angles, pauses, and tool-to-object relationships from footage, manuals, and records. Keep frame numbers, timestamps, units, coordinate references, sources, and deviations. Calibrate perspective before converting image displacement to millimeters. Use calibrated joint positions and distinguish inferred trajectories from recordings.
 
-## 配置内置刚体回放
+## Configure rigid-body replay
 
-复制首次生成的 `rig.json`，保留 `layout_sha256`，在副本里设置 `title`、`parts`、`joints`、`events`。以下只是小型滑台的示意增量，在工作系下滑台沿 X 轴移动，装在滑台上的指针绕 Z 轴旋转。仅当零件、轴心、限位和时序与证据对应时才用于真实设备。只需调整材质时令两个数组为空。
+Copy the generated `rig.json`, retain `layout_sha256`, and edit `title`, `parts`, `joints`, and `events` in the copy. The example below shows fields to merge for a slide moving along X with an attached pointer rotating about Z. Match parts, pivots, limits, and timing to evidence before applying it to real equipment. For material changes alone, leave both arrays empty.
 
 ```json
 {
@@ -42,14 +42,14 @@
 }
 ```
 
-- 零件编号来自本次报告。配置与输入摘要、布局、方向和单位绑定。变更版本后重新匹配，勿手改指纹绕过核验。`finish` 可选 `satin`、`aluminium`、`steel`、`enamel`、`polymer`、`rubber`、`glass`。颜色优先级为显式 sRGB `#RRGGBB`、CAD 颜色、预设默认色。可用 0 到 1 之间的 `metalness`、`roughness` 和 `opacity` 分别覆盖金属度、粗糙度和不透明度。贴图、折射和体积吸收需在 DCC 或目标网页中另做。
-- `joints` 按父到子排序，省略 `parent` 时父级为 `Device`。关节 ID 以英文字母起始，只用字母、数字、下划线。每个运动件只归一个关节，未列出的零件固定。子关节继承父关节变换。所有 `axis` 和 `pivot_mm` 以导入初始姿态的统一工作系填写，轴为单位向量，转角按右手定则。
-- `limits` 是相对初始位姿的最小、最大值。`keys` 是严格递增的 `[秒,相对位移毫米或转角度]`，首项 `[0,0]`。保持阶段在不同时间重复相同值。输出线性插值，长角度自动分段。要还原加减速，使用实测采样或明确依据的插值后再采样。
-- `evidence` 可选 `drawing`、`measured`、`video`、`log`、`estimated`、`illustrative`。按真实可信度填写。`source` 可存私有出处，标题、零件标签、事件和证据类别会进入展示文件。`events` 时间递增，处在动画长度内，每项可带一个关联零件。避免把敏感日志、私有路径放入展示字段。
+- **Parts and finishes.** Use IDs from the current report. The rig is bound to the input digest, layout, orientation, and units. Rematch parts after a revision and never edit the fingerprint to bypass validation. Choose `satin`, `aluminium`, `steel`, `enamel`, `polymer`, `rubber`, or `glass` for `finish`. Explicit sRGB `#RRGGBB` takes priority over CAD color, then the finish default. Override `metalness`, `roughness`, and `opacity` with values from 0 to 1. Add textures, refraction, and volume absorption in a content creation tool or the target web application.
+- **Joints.** Order `joints` from parent to child. The default `parent` is `Device`. Start each joint ID with an ASCII letter and use only letters, digits, and underscores. Assign each moving part to one joint. Unlisted parts stay fixed. Children inherit parent transforms. Express every unit `axis` and `pivot_mm` in the common working frame at the imported initial pose. Positive angles follow the right-hand rule.
+- **Timing.** Set `limits` to the minimum and maximum relative to the initial pose. Each entry in `keys` is `[seconds, relative travel in mm or angle in degrees]`. Start at `[0,0]` and increase time strictly. Repeat a value at different times to hold position. Playback uses linear interpolation and subdivides large rotations. For acceleration profiles, use measured samples or resample an explicitly justified interpolation.
+- **Evidence and events.** Set `evidence` to `drawing`, `measured`, `video`, `log`, `estimated`, or `illustrative` as appropriate. Use `source` for private provenance. Titles, part labels, events, and evidence categories appear in display files. Keep sensitive logs and private paths out of those fields. Order `events` by increasing time within the animation, optionally associating each with a part.
 
-## 超过刚体树能力时
+## Beyond a rigid-body hierarchy
 
-- 多设备交接、抓放、换工具、皮带、拖链、线缆、液面等需用项目运行时或 DCC 补建。为每次交接设置明确的接近、接触、持有、释放、离开时刻。切父级时用 `T_local = inverse(T_parent) × T_world` 保持世界姿态连续，或将轨迹烘焙到固定父级。核验初始存放位置、夹持面、开合间隙和释放后支撑。
-- 同步带检查闭环、齿距和轮缘相切。拖链按节距和最小弯曲半径更新。线缆路径应有固定端、余量和避障。缺乏依据时标注简化，避免用穿过机构的静态曲线充数。
-- 回放日志建立时间戳、状态快照、事件和对应实体的映射。跳转直接由目标时间重建状态，不能依赖从头累计。记录丢帧、重采样和时钟偏差。实际结果、用户允许展示的运行摘要与插值动作分层。网页轨迹按需加载。
-- 物理验证需要独立的碰撞代理、惯量、摩擦、关节约束、时间步长及目标引擎试验。在线同步还需只读信号映射、单位、时钟、断连与过期状态验证。内置工具不发送设备指令。
+- Use the project runtime or a dedicated animation tool for transfers between devices, pick-and-place, tool changes, belts, cable carriers, cables, and liquid levels. Define approach, contact, hold, release, and departure times. When changing parents, preserve world pose with `T_local = inverse(T_parent) × T_world` or bake the trajectory relative to a fixed parent. Verify initial storage, grasp surfaces, opening clearance, and support after release.
+- Check timing belt closure, tooth pitch, and pulley tangency. Update cable carriers by pitch and minimum bend radius. Include anchors, slack, and obstacle clearance for cables. Label simplifications and check that static curves clear moving mechanisms.
+- Map log timestamps, snapshots, and events to entities. Reconstruct state directly at any seek time, independently of prior playback. Record dropped frames, resampling, and clock drift. Separate recorded results, authorized run summaries, and interpolation. Load browser trajectories on demand.
+- Physics validation requires collision proxies, inertia, friction, joint constraints, time steps, and tests in the target engine. Live synchronization also requires checks for read-only signal mapping, units, clocks, disconnections, and stale data. The bundled tools send no hardware commands.

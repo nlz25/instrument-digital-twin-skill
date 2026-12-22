@@ -1,32 +1,34 @@
-# 构建与导出
+# Build and export
 
-下面的命令从任意工作目录运行。先把 `S`、`WORK`、`INPUT` 分别设为技能目录、独立工作目录和选定文件的绝对路径。脚本不覆盖已有输出。改动后使用新版本目录，核验通过再按用户指定位置交付。依赖放在隔离环境。设置 `export PYTHONDONTWRITEBYTECODE=1` 可避免在技能目录生成缓存。
+Run these commands from any working directory. Set `S` to the absolute skill directory, `WORK` to a separate working directory, and `INPUT` to the selected file's absolute path. The scripts require fresh output paths. Build revisions in new directories and verify them before delivering to the requested location. Isolate dependencies. Set `export PYTHONDONTWRITEBYTECODE=1` to avoid Python caches in the skill directory.
 
-## 选择路线
+## Choose a workflow
 
-| 现有资料 | 应做什么 |
+| Input | Workflow |
 | --- | --- |
-| STEP、STP、IGES、IGS | 用下面的 Open CASCADE 脚本读取装配实例和实体，保持原尺寸。原始图纸留作精确几何依据。 |
-| SLDASM、SLDPRT、CATProduct、装配工程、Parasolid 等 | 找齐版本匹配的零件和引用。在具备对应导入器的本地 CAD 软件中另存带层级的 STEP AP242 或 AP214，核对实例数、孔位及配置。无法解析时索取中性格式，同时完成可读组件。 |
-| STL、OBJ、PLY、OFF | 先用已知尺寸确认单位和轴。内置脚本只读取几何，导入时跳过 OBJ 材质库。需保留 UV、贴图、骨骼或复杂材质时，改用已有 DCC 工程或 Blender 转 GLB。 |
-| GLB、glTF、FBX、Blender、USD | 已有可用 GLB 直接检查或打包。其他格式用对应原生工具处理贴图、实例、动作和单位，自包含后读回。避免反复三角化。 |
-| URDF、MJCF、USD 机器人等 | 优先保留已有运动链、link 原点、关节限位、碰撞与惯量，检查资源路径和网格 scale。在原生格式或目标仿真器导入。现有定义比从 CAD 猜关节更可靠。 |
-| 无法获得合适模型 | 先按[查图与溯源](sourcing.md)核实可用尺寸，按[多文件装配与二维尺寸重建](assembly.md)创建参数化重建件或明确标记的包络，再走上述对应路线。 |
+| STEP, STP, IGES, IGS | Use the Open CASCADE scripts below to read assembly instances and solids at original scale. Keep the original drawings as the precision reference. |
+| SLDASM, SLDPRT, CATProduct, native assemblies, Parasolid | Collect matching revisions of parts and references. Use a compatible local CAD importer to save a hierarchical STEP AP242 or AP214 copy. Verify instance count, holes, and configuration. If import fails, request a neutral format and continue with readable components. |
+| STL, OBJ, PLY, OFF | Verify units and axes against known dimensions. The scripts read geometry only and skip OBJ material libraries. Use the original project or Blender to preserve UVs, textures, skeletons, or complex materials when exporting GLB. |
+| GLB, glTF, FBX, Blender, USD | Inspect or package a usable GLB directly. For other formats, use native tools for textures, instances, animation, and units. Make the asset self-contained and read it back. Avoid repeated triangulation. |
+| URDF, MJCF, USD robots | Preserve kinematic chains, link origins, joint limits, collision shapes, and inertia. Check asset paths and mesh scale. Import in the native environment or target simulator. Prefer recorded joint definitions over guesses from CAD. |
+| No suitable model | [Verify dimensions](sourcing.md), then [reconstruct parts](assembly.md) parametrically or build clearly labeled envelopes. Follow the workflow for the resulting format. |
 
-## CAD 或网格到 GLB
+## CAD or mesh to GLB
 
-`inventory.py` 仅需 Python 3.9+ 标准库，扫描文件、重复模型及命名疑点。STEP 的 `product_sample` 只抽取文件开头 4 MiB 内最多 12 组 PRODUCT 标识和名称，不可用作完整物料清单。它不解压、不解析 CAD 实体。`build_twin.py`、`compose_step.py` 和 `export_usd.py` 的文件头声明独立依赖。优先使用 uv 读取内联依赖或选用已装对应版本的隔离 Python。首次安装需要包源。用户要求离线时用现成工具或 `uv --offline`，不得向外发送素材。
+`inventory.py` uses the Python 3.9+ standard library to identify files, duplicate models, and naming issues. Its STEP `product_sample` contains at most 12 PRODUCT identifiers and names from the first 4 MiB. It is a partial sample. The script leaves archives and CAD solids unparsed.
 
-只需要核实型号、安装尺寸或原始几何时，优先执行只读检查。它只生成私有 `report.json`。对 STEP/IGES 跳过三角化，记录每个实体的包围盒、有效性和解析圆柱面。
+`build_twin.py`, `compose_step.py`, and `export_usd.py` declare dependencies inline. Use uv or an isolated Python installation with matching packages. A first install requires package access. For offline work, use available tools or `uv --offline` and keep all source material local.
+
+For identity, mounting, or source geometry checks, run a read-only inspection. It produces a private `report.json`. For STEP/IGES it skips tessellation and records each solid's bounds, validity, and analytic cylindrical faces.
 
 ```bash
 uv run --no-project --python 3.12 --script "$S/scripts/build_twin.py" \
   "$INPUT" --out "$WORK/check" --inspect-only --up Z --front=-Y
 ```
 
-`parts[].cylindrical_faces` 列出直径、轴向、修剪参数范围和该范围对应的轴线端点。核对轴距时要合并同轴同径的分片。平行轴可用 `|(p₂−p₁) × 单位轴向|` 计算间距。圆柱面可能是轴、孔、倒圆或局部弧面。参数区间不一定等于有效孔深，通孔、内螺纹和沉孔仍需对照截面与图纸。样条拟合的圆柱可能不在清单中。网格输入只作几何检查且仍需指定单位。
+`parts[].cylindrical_faces` lists diameter, axis direction, trimmed parameter ranges, and corresponding axis endpoints. Merge coaxial patches of equal diameter before checking spacing. For parallel axes, compute the distance as `|(p₂ − p₁) × unit_axis|`. Cylinders can represent shafts, holes, fillets, or partial arcs. The parameter interval may differ from the effective hole depth. Check through holes, internal threads, and counterbores against sections and drawings. Spline approximations may be absent. Mesh inspection covers geometry only and requires units.
 
-下面示例的上方为源坐标 +Z，正面朝 −Y。执行前按真实设备替换。没有依据时可省略方向参数先生成诊断版并核对，默认轴会写入待核项。
+This example assumes source +Z is up and −Y faces forward. Adapt it to the equipment. If orientation is uncertain, omit the flags for an initial diagnostic build and review the recorded default axes.
 
 ```bash
 mkdir -p "$WORK"
@@ -34,15 +36,15 @@ uv run --no-project --python 3.12 --script "$S/scripts/build_twin.py" \
   "$INPUT" --out "$WORK/base" --title "Instrument" --up Z --front=-Y
 ```
 
-- `--model "商品号"` 只做文件名和 STEP 头的文字核对。`--title` 为可公开标题。`--up` 和 `--front` 选互相垂直的带符号轴，负方向用等号。前面板的外法向为正面。源坐标倾斜时先记录并应用刚体配准，勿镜像。输出工作系右手、毫米，+X 向右、+Y 向后、+Z 向上，原始零点不变。GLB 右手、米、Y 朝上，坐标为 `(x,z,-y)/1000`。
-- 网格必须传 `--unit mm`、`cm`、`m` 或 `in`，CAD 单位由文件声明解析。仅在有独立证据时用 `--expected-mm 宽 深 高 --tolerance-mm 公差`，按工作系 XYZ 顺序填写数字。该阈值用于核验差异，不能当作实物制造公差。规格书的长宽高有时要换序。
-- 弦偏差 `--chord-mm 0.10`，角偏差 `--angle-rad 0.22`。弧面或接口可局部细化。预览卡顿时先评估三角面数、重复实例和绘制调用，分装配导出并按视距简化。保留孔口、接触轮廓和可动件。精确量测回到 CAD。
-- `base/report.json` 是私有核验表。阅读 `review`、`invalid_breps`、`parts`、`bounds_mm`、`display_bounds_mm`。实体校验失败会保留诊断结果并非零退出。检查残缺外部引用、壳体、纯曲线、逐面颜色和层级。显示网格按叶子拆分，装配路径记在报告，原约束和逐面样式不保证迁移。
-- `base/rig.json` 含当前布局指纹。确认方向后按[装配、材质和回放](motion.md)编辑副本，再传 `--rig "$WORK/edited.json" --out "$WORK/final"` 重建。沿用同一输入、方向和单位。无覆盖需要时以 `base` 为结果。
+- **Identity and orientation.** `--model "part number"` checks text in filenames and STEP headers only. Use `--title` for a public label. Choose perpendicular signed axes for `--up` and `--front`. Use an equals sign for negative values. Front is the outward panel normal. For tilted coordinates, record and apply a rigid registration without mirroring. The right-handed working frame uses millimeters, +X right, +Y back, +Z up, and the original origin. GLB uses right-handed Y-up meters with coordinates `(x,z,-y)/1000`.
+- **Scale.** For meshes supply `--unit mm`, `cm`, `m`, or `in`. CAD files declare their units. With independent evidence, pass `--expected-mm WIDTH DEPTH HEIGHT --tolerance-mm VALUE` in working XYZ order. Reorder specification dimensions as necessary. The threshold measures verification differences and has no implied manufacturing tolerance.
+- **Tessellation.** Start with `--chord-mm 0.10` and `--angle-rad 0.22`. Refine curved surfaces or interfaces locally as needed. For slow previews, check triangle counts, repeated instances, and draw calls. Split by assembly and simplify by viewing distance. Preserve openings, contact contours, and moving parts. Use CAD for precision measurements.
+- **Inspection.** Review `review`, `invalid_breps`, `parts`, `bounds_mm`, and `display_bounds_mm` in the private `base/report.json`. Invalid solids leave diagnostics and trigger a nonzero exit. Check for missing external references, shells, wire geometry, face colors, and hierarchy. Display meshes split at leaf components. The report retains assembly paths. Original constraints and per-face styles may be lost.
+- **Adjustments.** `base/rig.json` carries the layout fingerprint. After confirming orientation, [edit a copy](motion.md) and rebuild with `--rig "$WORK/edited.json" --out "$WORK/final"`. Keep the same input, orientation, and units. Use `base` directly if no overrides are needed.
 
-## 自包含网页
+## Offline HTML viewer
 
-已有兼容的依赖目录可直接用 `--modules` 指向它。否则在独立临时目录安装，不改用户项目。下列组合已作离线浏览器测试。`VIEW` 设为完成的构建目录。
+Use Node.js 22 or a compatible runtime. Point `--modules` to compatible dependencies or install the tested versions in a temporary directory as shown. Set `VIEW` to your completed build directory. For the [example assembly](assembly.md), replace `base` with `assembly-check`.
 
 ```bash
 DEPS="$(mktemp -d)"
@@ -53,13 +55,15 @@ node "$S/scripts/viewer.mjs" "$VIEW/model.glb" "$VIEW/index.html" \
   --modules "$DEPS/node_modules"
 ```
 
-使用 Node 22 或兼容环境。省略 HTML 路径只做 GLB 校验，`--title` 可改网页标题。工具校验 GLB 后嵌入压缩数据、Three.js 与许可证，无需 CDN。网页用现代 WebGL 2 和 DecompressionStream，含相机预设、选件、聚焦、隔离和按需绘制。有动画才显示回放。含外部文件、Draco、Meshopt 或 KTX2 等依赖的模型，先用适合的工具解码、合并并复核。第三方 GLB 的命名、图像和 extras 会原样进入页面，交付前检查。大型多工位项目优先用主站原有加载器和分块资源，避免把所有轨迹塞入一个页面。
+Omit the HTML path to validate the GLB alone. Set `--title` to override the page title. The tool validates the GLB and embeds compressed data, Three.js, and licenses in one file for offline use. The viewer requires WebGL 2 and DecompressionStream. It provides camera presets, part selection, focus, isolation, and on-demand rendering. Playback controls appear for animated assets.
 
-## 按需生成 OpenUSD
+Decode and consolidate external files, Draco, Meshopt, or KTX2 dependencies with appropriate tools first, then recheck the asset. Review third-party GLB names, images, and extras before delivery because the page includes them. For large workstations, favor the host site's loader and partition assets. Load trajectories in chunks.
+
+## OpenUSD export
 
 ```bash
 uv run --no-project --python 3.11 --script "$S/scripts/export_usd.py" \
   "$VIEW/model.glb" "$VIEW/model.usdc"
 ```
 
-仅接收本技能生成且与同目录 `report.json` 摘要一致的 GLB。生成米制、Z 向上、带基础材质和刚体变换采样的可视资产。第三方 GLB 用对应 DCC 导入导出。目标为 Isaac Sim 等平台时，按已安装版本检查官方文档及目标导入器。单独做碰撞体、质量、惯量、关节、驱动与接触验证。避免同时用时间采样和物理解算器驱动同一物体。未在目标环境运行时明确记录。
+The exporter accepts GLBs built by this skill whose digest matches the adjacent `report.json`. It produces a visual asset in meters with Z up, basic materials, and sampled rigid transforms. Use a compatible authoring tool for third-party GLBs. For platforms such as Isaac Sim, check the installed version's documentation and importer. Validate collisions, mass, inertia, joints, drives, and contacts separately. Avoid driving a single object with both time samples and a physics solver. Document any missing target-runtime testing.

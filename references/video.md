@@ -1,36 +1,36 @@
-# 从实际演示还原操作
+# Reconstruct operations from demonstrations
 
-给设备建模时同时考虑它如何被使用。已有三维文件也要查动作依据。先看用户授权的本机视频和记录，再看公开资料。用户仅要求查图、格式转换、离线处理或明确排除行为时，按其范围执行。
+Check how the equipment is used even when geometry is complete. Start with authorized local footage and records, then consult public sources. Respect requests limited to drawing searches, conversion, offline processing, or geometry alone.
 
-## 找视频并确认身份
+## Find and identify recordings
 
-- 联网查型号时，同时搜公开演示。按「完整商品号 + 控件名或关键动作 + tutorial / training / walkthrough / setup / demonstration / operation / 实操 / 操作演示 / 现场培训」组合，在厂商支持页、视频频道、经销商培训、公开实验教学、YouTube 和哔哩哔哩等实际打开候选。无结果时查所在工作站的完整演示。仅使用公开商品信息，排除同名异类设备。
-- 优先匹配机型、代次、选件和固件。检查面板、屏幕、端口和动作是否同版。优先级为所建实机、同型号厂商实操、同型号独立演示、同系列参考。宣传转台、动画、演讲旁白和操作实录分别标注。只展示外观的视频仍能帮助定位接口，不能据此推断操作。
-- 区分找到网页、读到字幕、看见视频帧和实测记录。链接只交给支持该站点的播放器或浏览器。获准本地查看的媒体用视频分析工具或本地播放器逐段核对。不要将 URL 冒充本地文件，也不要擅自上传私有视频或打包第三方视频。遇到访问限制换可访问来源，不能绕开限制。找不到可看素材时写明搜索范围、手册依据与未验证项，继续可做的建模。
+- Search alongside the product lookup. Combine the exact part number and control name or action with terms such as "tutorial", "training", "walkthrough", "setup", "demonstration", or "operation". Try local-language equivalents. Open candidates on manufacturer support pages and video channels, distributor training sites, public lab courses, YouTube, or Bilibili. If needed, search for the complete workstation. Use only public product information and exclude unrelated products with similar names.
+- Match model, generation, options, and firmware. Compare the panel, display, ports, and motion. Prefer the actual unit, then a manufacturer demonstration of the same model, an independent recording of that model, and finally a related series. Label turntable footage, animation, narration, and recorded operation separately. Exterior views can locate interfaces but cannot establish operating steps.
+- Track whether you found a page, read captions, inspected frames, or obtained measurements. Open links in supported players or browsers. Review authorized local media segment by segment with a player or video analysis tool. Honor access restrictions. Use accessible alternatives if blocked. Never pass a URL as a local file, upload private footage without permission, or bundle third-party footage without authorization. When playback is unavailable, record the search scope, manual references, and unverified steps. Continue with supported modeling work.
 
-## 在本机提取带时间码的画面
+## Extract timestamped frames locally
 
-优先使用可用的视频理解工具或播放器。网页仅授权在线播放时，在播放器按时间码查看。允许离线处理的本地视频可用 [sample_video.py](../scripts/sample_video.py) 复查，尤其适合不允许外传的实拍。需要 Python 3 和 FFmpeg 5.1 或更新版本。脚本只读取本地视频，不能下载网页。
+Prefer an available video analysis tool or player. For streaming-only access, review timecodes in the player. For local footage authorized for offline processing, set `CLIP` to the file path and use [sample_video.py](../scripts/sample_video.py). It reads local video with Python 3 and FFmpeg 5.1+ and keeps private frames on the machine.
 
 ```bash
 python3 "$S/scripts/sample_video.py" "$CLIP" --out "$WORK/overview" --count 10
-# 确认关键时间后，将下方示例换成真实片段
+# Replace these times with the short interval identified in the overview.
 python3 "$S/scripts/sample_video.py" "$CLIP" --start 00:12.200 --end 00:12.800 --every-frame --out "$WORK/contact"
 ```
 
-- 查看输出目录中的原分辨率 PNG，按 `frames.json` 的实际时间填写 `review.md`。清单内的 PTS 和时间基准可复算秒数，时间从媒体起点计算。若怀疑存在非零起点、慢放或剪切，和播放器对照。取样时间与设定时间可能不同，禁止用序号除以标称帧率代替原时间码。
-- `--every-frame` 用于短区间，范围包含起点、不含终点，单次至多 120 帧。需要完整覆盖时分段核查。脚本不分析音频。只有代表帧时，不据此判断未看到的动作、菜单路径或响应速度。私有原片、派生帧和复核表仅留在本地，交付时只标注获准使用的证据。
+- Review the original-resolution PNGs. Fill in `review.md` using actual times from `frames.json`. Multiply presentation timestamps by the time base to recover seconds relative to the media origin. Compare with a player if the source has a nonzero start, slow motion, or edits. Sample times can differ from requested times. Never substitute frame index divided by nominal frame rate for timestamps.
+- Use `--every-frame` for short intervals. The start is inclusive and the end exclusive. Split longer intervals into runs of at most 120 frames. The script skips audio. Sparse frames cannot establish unseen actions, menu paths, or response times. Keep private originals, derived frames, and review notes local. Cite only authorized evidence in deliverables.
 
-## 看清动作前后
+## Inspect each transition
 
-1. 记录来源页、发布者、标题、时长、机型与差异。长视频先按章节或全程稀疏取样约 8–12 帧。定位操作段后在动作前、发生时和完成后查看原始画面。短促接触逐帧看，小字单独看清晰帧。只有语音或字幕时分开引用，不写成目视观察。
-2. 记录每项操作的初始状态、操作者动作、对象、可见反馈、状态变化、等待或退出条件。保留真实时间码，标出剪辑、时间压缩、遮挡与不确定的过渡。不得把剪辑间隔当作设备响应时间或从单视角猜绝对行程。
-3. 运动机构核对接近方向、接触面、夹持、释放和回零。面板型仪器优先记录选中通道、页面切换、参数编辑、确认或取消、读数与趋势反馈。纯软件画面仅能佐证软件操作。手册核对模式、单位、权限和配置，日志核对采样时间及测量结果。禁止用未验证演示控制实机。
-4. 在私有证据表记录关键片段，操作与证据逐项对应。用来源中的实际时间和控件名替换下表字段。若没有实测记录，数值响应明确标为示意。
+1. Record the page, publisher, title, duration, model, and differences. For long videos, start with chapters or 8–12 sparse samples. Then inspect frames before, during, and after each action. Review brief contacts frame by frame and read small text in sharp frames. Cite speech and captions separately from visual observations.
+2. Log the initial state, operator action, target, visible feedback, state change, and wait or exit condition. Keep actual timecodes and flag cuts, time compression, occlusion, and ambiguous transitions. Avoid estimating latency across edits or absolute travel from one uncalibrated view.
+3. For mechanisms, check approach direction, contact surfaces, grasp, release, and homing. For panels, trace channel selection, navigation, parameter editing, confirmation or cancellation, readings, and trends. Software-only footage supports software operations alone. Cross-check modes, units, permissions, and configuration against manuals. Check sampling times and results against logs. Never use an unverified demo to control hardware.
+4. Map each action to a clip in a private evidence table. Use actual times and control names. Label numerical responses as illustrative when measurements are unavailable.
 
-| 来源与起止时间 | 可见前态 | 输入或动作 | 可见后态 | 手册或日志复核 | 对应模型部件或 UI | 证据类型与疑点 |
-|---|---|---|---|---|---|---|
+| Source and interval | Initial state | Input or action | Resulting state | Manual or log check | Model part or UI | Evidence and uncertainty |
+| --- | --- | --- | --- | --- | --- | --- |
 
-## 交付并验证
+## Deliver and verify
 
-把有依据的关键动作落实到可交互模型、可重放事件或带时间码的操作说明。记录视频原时间与演示时间之间的对应关系。面板演示要让屏幕、外部控件、曲线和导出数据共享同一状态。机械类按[装配与运动](motion.md)复核世界位姿。至少走通一次典型路径，并测试撤销或复位。区分所见动作、手册说明、模拟插值和实机数据。交付时给出能核查的链接、关键时间码及未覆盖步骤。
+Implement supported actions in an interactive model, replayable events, or timestamped instructions. Map source time to demo time. For panel demonstrations, keep the screen, external controls, plots, and exports on the same state. For mechanisms, [check world poses](motion.md). Complete a typical path and test undo or reset. Distinguish observations, manual descriptions, interpolation, and hardware data. Deliver verifiable links, key timecodes, and uncovered steps.

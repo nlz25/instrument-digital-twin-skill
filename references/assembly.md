@@ -1,10 +1,12 @@
-# 多文件装配与二维尺寸重建
+# Assemble STEP files and reconstruct dimensioned parts
 
-`scripts/compose_step.py` 适合把多个已核实的 STEP 放到同一工作系，或用有标注的二维图重建简单支架、立柱、板件与安装孔。它生成派生 STEP，保留独立实体与重复实例。原装配包含的约束、颜色、原生特征树和内部零件名不会完整迁移。源总装齐全时优先直接读取。复杂自由曲面、螺纹、线束和运动约束用原生 CAD 或专用工具建立。
+Use `scripts/compose_step.py` to place verified STEP files in a common frame or reconstruct simple brackets, posts, plates, and mounting holes from dimensioned drawings. The derived STEP preserves distinct solids and repeated instances. Constraints, colors, native feature trees, and internal part names may be lost. Prefer an intact source assembly when available. Use native CAD or specialized tools for complex surfaces, threads, harnesses, and motion constraints.
 
-## 从已知尺寸建立配方
+## Write a recipe from known dimensions
 
-在私有工作目录创建 `assembly.json`，只使用本地已确认的几何和参数。每个 `evidence` 写入可追查到的图号、页码、实测记录或估算编号。按部件在来源表中区分原件、重建和包络。在可分享的名称里避免私有标识。下例用于验证生成流程，数字不代表任何设备。它建立一块有两个通孔的底板和两根相同的立柱。
+Create `assembly.json` in the private working directory. Use locally verified geometry and parameters. Give each `evidence` entry a traceable drawing number, page, measurement record, or estimate ID. Classify original parts, reconstructions, and envelopes in the source log. Keep private identifiers out of public names.
+
+This example builds a plate with two through holes and two identical posts. The dimensions are for testing the workflow.
 
 ```json
 {
@@ -28,18 +30,26 @@
 }
 ```
 
-- 所有坐标、尺寸均为毫米。`box_mm` 沿局部 XYZ 从最小角 `at_mm` 展开。圆柱以 `at_mm` 为底面中心，沿单位向量 `axis` 正向延伸，默认 +Z。`cuts` 依次减去同格式盒体或圆柱。通孔的切削体适当伸出两端避免布尔运算共面。盲孔根据实测深度定位。
-- `placements` 列出该零件的装配实例。`origin_mm` 是局部原点在装配系的位置。`x_axis` 和 `z_axis` 为局部 +X、+Z 在装配系中的正交单位向量，默认不旋转。Y 由 `Z × X` 得到。若要把局部基准点 `p` 对到装配点 `q`，用 `origin_mm = q − R p`。例如绕世界 +X 转 90°，可用 `"x_axis":[1,0,0],"z_axis":[0,-1,0]`。
-- 带入已有 STEP 时，在对应组件中用 `step` 和 `sha256` 取代 `body` 与 `cuts`，保留 `id`、`evidence` 和 `placements`。`step` 是本地文件绝对路径或相对配方的路径，摘要来自 `inventory.json`。此处使用原 STEP 解析出的毫米坐标，不会套用先前 GLB 的方向选项。组件应来自自包含原件。勿执行未经核验的外部配方。
+- Use millimeters for coordinates and dimensions. A `box_mm` extends along local XYZ from its minimum corner at `at_mm`. A cylinder starts at its base center `at_mm` and extends along the unit vector `axis`, which defaults to +Z. Each entry in `cuts` subtracts a box or cylinder in sequence. Extend through-hole cutters slightly beyond both faces to avoid coplanar Boolean operations. Locate blind holes using measured depths.
+- List instances in `placements`. The local origin in assembly coordinates is `origin_mm`. The orthogonal unit vectors `x_axis` and `z_axis` express local +X and +Z in assembly coordinates. The default rotation is identity. Compute Y as `Z × X`. To align local datum `p` to assembly point `q`, use `origin_mm = q − R p`. A 90° rotation about world +X uses `"x_axis":[1,0,0],"z_axis":[0,-1,0]`.
+- For an existing STEP component, replace `body` and `cuts` with `step` and `sha256`. Keep `id`, `evidence`, and `placements`. Provide an absolute local path or a path relative to the recipe and the digest from `inventory.json`. The component uses the original STEP coordinates in millimeters, independent of previous GLB orientation settings. Use self-contained sources and inspect external recipes before running them.
 
-## 构建和复核
+## Build and verify
+
+Set `S` to the skill directory and `WORK` to the directory containing `assembly.json`.
 
 ```bash
 uv run --no-project --python 3.12 --script "$S/scripts/compose_step.py" \
   "$WORK/assembly.json" "$WORK/derived.step"
 uv run --no-project --python 3.12 --script "$S/scripts/build_twin.py" \
+  "$WORK/derived.step" --out "$WORK/check" --inspect-only --up Z --front=-Y
+uv run --no-project --python 3.12 --script "$S/scripts/build_twin.py" \
   "$WORK/derived.step" --up Z --front=-Y --out "$WORK/assembly-check" \
   --expected-mm 100 60 23 --title "Support assembly"
 ```
 
-示例应有 3 个有效实体、2 种显示网格、外形 100 × 60 × 23 mm 和 80 mm 孔距。换设备时替换预期尺寸，缺外部依据时移除 `--expected-mm` 并明确标记。包围盒不会反映孔径或孔深，另用 CAD 测量、截面或体积检查。真实项目同时核对接口、安装方向、支承与最大运动空间。确认后按[构建与导出](build.md)继续。
+Expect three valid solids, two distinct display meshes, and overall dimensions of 100 × 60 × 23 mm. In `check/report.json`, find the plate's two 6 mm cylindrical faces under `parts[].cylindrical_faces`. Their parallel axes start at `[-40, 0, 0]` and `[40, 0, 0]` mm, giving 80 mm between hole centers.
+
+For real equipment, substitute independently verified dimensions. Omit `--expected-mm` and flag the missing reference when none is available.
+
+Check hole diameters and depths separately with CAD measurements, sections, or volume checks. Overall bounds cannot verify them. Also check interfaces, mounting orientation, support, and the full motion envelope. Continue with [build and export](build.md) using `VIEW="$WORK/assembly-check"` for this example.

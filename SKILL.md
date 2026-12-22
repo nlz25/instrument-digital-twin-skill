@@ -1,38 +1,38 @@
 ---
 name: equipment-digital-twin
-description: 用现有 CAD、STEP、网格、机械图纸、实拍视频或设备型号构建、更新和核验仪器与自动化工作站的三维数字孪生（digital twin）。用于单机或多设备建模、按型号查厂商 3D CAD 与尺寸图、装配定位、材质校对、关节运动与日志回放、离线网页 GLB 预览或 OpenUSD 交付。缺少本地三维模型时，主动检索可公开识别型号的图纸并核实版本。结合公开操作视频与手册学习操作顺序、面板交互及机械动作。适用于需要可度量几何或可交互仿真的实物设备。
+description: Build, update, and verify 3D digital twins of instruments and automated workstations from CAD, STEP files, meshes, drawings, real footage, or model numbers. Use for manufacturer CAD and dimension searches, assembly alignment, material checks, joint motion, log replay, offline GLB viewers, and OpenUSD export. When models are missing, look up public drawings and check revisions. Use demonstrations and manuals to reconstruct operating sequences, panel interactions, and mechanical motion.
 ---
 
-# 设备数字孪生
+# Equipment Digital Twin
 
-从实物证据出发。尽快给出能打开、能测量、能复核的最小成果，再按用途补细节。用户只要求找图、审核或更新一个部件时，限定在该范围内。
+Start with evidence from the physical equipment. Produce a small, viewable, measurable result early, then refine it for the intended use. Keep a drawing search, audit, or single-part update within the requested scope.
 
-## 1. 先确定交付和证据
+## 1. Define the deliverable and gather evidence
 
-- 从请求、工作区、铭牌和已有工程读取厂商、完整型号、版本、附件、安装方向、接口和目标环境。已有工程先看坐标、资源接口、运行入口和测试。保留原始文件和已有修改，用独立工作目录做派生。
-- 将 `S` 设为本文件所在目录的绝对路径，`SRC` 设为获准查看的素材目录或文件，`WORK` 设为独立输出目录。运行 `mkdir -p "$WORK"` 和 `python3 "$S/scripts/inventory.py" "$SRC" --out "$WORK/inventory.json"`。已知型号加 `--model "完整型号"`。阅读清单、错误和重复组，检查装配外链、压缩包及关联贴图。仅有型号时直接查图。
-- **有可用模型**时优先使用对应实物的总装和零件。对照文件内名、装配树、尺寸图和实拍确认。实拍用于判断实际改装、颜色和动作。遇到冲突，记录冲突并验证会受影响的特征。
-- **缺模型、缺部件或版本不符**时读 [查图与溯源](references/sourcing.md)。公开设备用完整型号实际联网查厂商 CAD，其次找带尺寸的图纸、手册及可信公开库。遵守用户的离线要求。私有图纸、客户代号、序列号、照片和内部路径不进入搜索词或外部服务。没有合适三维文件时按已知尺寸建参数化替代件，逐项标出重建和估算。仅当关键歧义确实阻碍工作时，集中询问最少的信息。
-- **查找操作视频**。只要任务涉及完整孪生、交互或回放，已有 CAD 也要按[视频操作取证](references/video.md)核对动作。允许联网时，搜索公开资料的同时查同型号厂商演示和实操视频，实际查看关键片段并记录时间码。核对机型、固件与手册。私有本机视频可用 [本地取帧脚本](scripts/sample_video.py) 按实际时间戳复查。若无法观看，明确记录只读到的资料和未验证步骤。
-- 保留用户提供的设备原图。需要展示实拍时直接引用获准使用的原图，标注另存。禁止用生成式设备替身、插画、照片变形或视频贴片冒充三维建模。
+- Identify the manufacturer, full model, revision, accessories, mounting orientation, interfaces, and target environment from the request, workspace, nameplate, and existing project. Check the project's coordinates, asset interfaces, entry points, and tests. Preserve originals and existing edits. Work on derivatives in a separate directory.
+- Set `S` to the absolute directory containing this file, `SRC` to the authorized source file or folder, and `WORK` to a separate output directory. Run `mkdir -p "$WORK"` and `python3 "$S/scripts/inventory.py" "$SRC" --out "$WORK/inventory.json"`. Add `--model "full model number"` when known. Review errors and duplicate groups, external assembly references, archives, and linked textures. If you only have a model number, start with a drawing search.
+- **Available models.** Prefer the assembly and parts that match the actual equipment. Cross-check internal names, the assembly tree, dimensioned drawings, and photos. Use photos to identify modifications, colors, and motion. Record conflicts and check the affected features.
+- **Missing or mismatched parts.** Follow the [sourcing guide](references/sourcing.md). For a publicly identifiable product, search online for manufacturer CAD by exact model, then dimensioned drawings, manuals, and trusted public libraries. Honor offline requests. Keep private drawings, customer identifiers, serial numbers, photos, and internal paths out of searches and external services. If no suitable model is available, build parametric replacements from known dimensions and label each reconstruction and estimate. Ask only for details that resolve a blocking ambiguity, grouping questions together.
+- **Operating evidence.** For a full twin, interaction, or replay, follow the [video guide](references/video.md) even with complete CAD. When online research is permitted, search for manufacturer demonstrations and hands-on recordings of the same model alongside the documentation. Watch relevant segments, record timecodes, and check the model and firmware against the manual. Use the [local frame sampler](scripts/sample_video.py) to check private footage at actual timestamps. If playback is unavailable, identify the material you could read and any unverified steps.
+- Preserve original equipment photos. Display authorized originals directly and annotate separate copies. Never substitute generated devices, illustrations, warped photos, or video overlays for 3D geometry.
 
-## 2. 建立一个可检查的基准版本
+## 2. Build a verifiable baseline
 
-按 [构建与导出](references/build.md) 选择已有原生工程、STEP/IGES、网格、GLB 或机器人描述路线。有多个独立 STEP 或仅有尺寸图时，按[多文件装配与二维尺寸重建](references/assembly.md)先生成可追溯的派生装配。用工具实际构建并读回交付物。
+Choose the appropriate [build and export workflow](references/build.md) for the native project, STEP/IGES, mesh, GLB, or robot description. For separate STEP files or dimensioned drawings, first create a traceable [derived assembly](references/assembly.md). Build the requested files and read them back.
 
-1. 仅需核对图纸或接口时用 `build_twin.py --inspect-only` 生成私有报告。量出装配包围盒，明确单位、正面、基准面、原点及安装变换。用独立尺寸复核长宽高和至少一个关键接口。没有独立基准时明确写出未核验项。
-2. 先保留组件和实例，检查丢件、重复件、负比例、反法线、悬空和穿模。将可动件与固定件分离。精确 CAD、展示网格、碰撞代理和工作坐标分开维护。
-3. 按实物分配材质、接缝、紧固件、孔位、导轨、线缆和标识。优先打磨镜头可见、装配接触、量测、运动的部分。无依据的品牌字样和假内部机构不要添加。
-4. 未指定交付平台且要求完整展示时，给出可离线打开的交互 HTML、GLB 和简短核验说明。原有网页按其构建方式集成。只在需要时导出 USD 或对接物理引擎。高负载离线渲染、外发、上线或连接实机均需明确需求。
+1. For a drawing or interface check, generate a private report with `build_twin.py --inspect-only`. Measure the assembly bounds and record units, front, datum plane, origin, and mounting transform. Check all three dimensions and at least one critical interface against independent evidence. List any checks that lack a reference.
+2. Preserve components and instances initially. Check for missing and duplicated parts, negative scales, reversed normals, floating parts, and intersections. Separate moving parts from fixed ones. Maintain precise CAD, display meshes, collision proxies, and working frames separately.
+3. Match materials, seams, fasteners, holes, rails, cables, and markings to the equipment. Prioritize visible areas, mating surfaces, measurements, and moving features. Omit unsupported branding and speculative internal mechanisms.
+4. For a full presentation with no specified platform, deliver an offline interactive HTML viewer, GLB, and brief verification notes. Integrate with an existing site's build system when applicable. Export USD or integrate a physics engine on request. Require an explicit request for heavy offline rendering, external distribution, deployment, or connections to hardware.
 
-## 3. 按证据增加行为
+## 3. Reconstruct behavior from evidence
 
-参照 [装配、材质和回放](references/motion.md) 配置零件、关节、坐标变换、事件和时间轴。优先使用已提供的运动视频、控制记录与设备文档。机械动作核对初始位置、抓取方式、接触、释放和结束状态。无运动件的仪器也要还原可见操作，把有依据的输入、确认、状态变化、显示和复位串成可操作的闭环。没有行为依据时说明成果是静态几何模型。需要示意动作时显著标注，保留估算依据。
+Use the [motion guide](references/motion.md) to configure parts, joints, transforms, events, and timing. Start with supplied footage, controller records, and device documentation. Check initial pose, grasp, contact, release, and final state. For panel-based instruments, connect input, confirmation, state changes, display feedback, and reset into a usable sequence. If behavioral evidence is missing, describe the result as static geometry. Clearly mark illustrative motion and document estimates.
 
-详细区分静态模型、运动学回放、经过验证的物理仿真和在线同步。只声称实际实现且验证过的层级。接入遥测、控制或物理时另验时钟、关节、碰撞、状态一致性和目标运行时，默认限离线或只读。
+Distinguish static models, kinematic replay, validated physics, and live synchronization. Claim only the level implemented and verified. For telemetry, control, or physics, separately test clocks, joints, collisions, state consistency, and the target runtime. Default to offline or read-only access.
 
-## 4. 验收后交付
+## 4. Verify and deliver
 
-用 [验收清单](references/verification.md) 做实际测试，至少核对形状尺寸、来源、目标文件读回和关键视角。对运动版本另测首中尾、随机跳转、复位和接触时刻。发现问题回到源模型、装配变换或运动配置修正，再重测。
+Run the [verification checklist](references/verification.md). At minimum check geometry, dimensions, provenance, output readback, and key views. For motion, test the start, middle, end, random seeks, reset, and contact frames. Fix errors in the source model, assembly transforms, or motion configuration and retest.
 
-回复给出可打开的入口和复现文件、所用图纸、检索来源和能复核的操作视频时间码、实际通过的检查、估算项和未验证限制。面向用户用其沟通语言，公开演示沿用目标项目语言。分享包与私有工作记录分开。
+Provide an entry point, reproducible files, drawings and sources, verifiable video timecodes, checks passed, estimates, and remaining limitations. Reply in the user's language and follow the target project's language for public demos. Keep private working records separate from the shareable package.
